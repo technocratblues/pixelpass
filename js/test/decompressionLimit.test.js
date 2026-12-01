@@ -33,7 +33,9 @@ describe.each(codecs)("decompression size cap (%s)", (_name, pack) => {
     expect(() => decompressData(pack(MAX_DECOMPRESSED_SIZE + 1))).toThrow(DECOMPRESSED_SIZE_EXCEEDED_MESSAGE);
   });
 
-  test.each([2 * MB, 10 * MB, 100 * MB, 500 * MB])(
+    // Oversized fixtures stay small: the cap is enforced while decoding, so the
+    // rejection path is the same whether the source is 2 MiB or 500 MiB.
+    test.each([2 * MB, 8 * MB, 16 * MB])(
       "rejects a decompression bomb expanding to %i bytes",
       (size) => {
         const bomb = pack(size);
@@ -41,4 +43,17 @@ describe.each(codecs)("decompression size cap (%s)", (_name, pack) => {
         expect(() => decompressData(bomb)).toThrow(DECOMPRESSED_SIZE_EXCEEDED_MESSAGE);
       }
   );
+});
+
+describe("zlib truncated stream", () => {
+    // 65,537 bytes makes pako emit a full 65,536-byte chunk before the missing
+    // trailer is noticed, which used to let the partial prefix through.
+    test("rejects a stream that lost its checksum trailer", () => {
+        const full = zlibPack(65537);
+        expect(() => decompressData(full.subarray(0, full.length - 4))).toThrow();
+    });
+
+    test("still accepts a complete stream of the same size", () => {
+        expect(decompressData(zlibPack(65537)).length).toBe(65537);
+    });
 });

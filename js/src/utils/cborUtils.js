@@ -36,6 +36,9 @@ function zlibDecompress(bytes, maxSize = MAX_DECOMPRESSED_SIZE) {
   };
   inflator.push(bytes, true);
   if (inflator.err) throw new Error(inflator.msg || "zlib inflate failed");
+  // Pako can return err === 0 on a truncated stream after emitting a full chunk,
+  // so completion has to be checked separately from the error code.
+  if (!inflator.ended) throw new Error("zlib stream is truncated");
 
   const output = new Uint8Array(total);
   let offset = 0;

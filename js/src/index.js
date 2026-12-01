@@ -67,7 +67,6 @@ function generateQRData(
   try {
     payload = cbor.encode(JSON.parse(data));
   } catch (e) {
-    console.error("Data is not JSON");
     payload = new TextEncoder().encode(data);
   }
 
@@ -165,7 +164,6 @@ function decodeMappedData(
       return decodeMappedData(item, keyMapper, valueMapper);
     });
   }
-
   let jsonData;
   let decoded;
   try {
@@ -173,14 +171,13 @@ function decodeMappedData(
 
     decoded = cbor.decodeFirstSync(bytes);
     jsonData = translateToJson(decoded);
-  } catch (error) {
-    console.warn("Failed to decode as CBOR, trying JSON...", error);
+  } catch (cborError) {
     try {
       jsonData = JSON.parse(data);
     } catch (parseError) {
-      console.error("Failed to decode as JSON:", parseError);
       throw new Error(
-        `Failed to decode data as CBOR or JSON: ${parseError.message}`
+          `Failed to decode data as CBOR or JSON: ${parseError.message}`,
+          { cause: cborError }
       );
     }
   }

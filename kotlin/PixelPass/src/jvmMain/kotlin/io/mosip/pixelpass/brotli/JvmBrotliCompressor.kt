@@ -1,11 +1,12 @@
-
 package io.mosip.pixelpass.brotli
 
 import com.aayushatharva.brotli4j.Brotli4jLoader
 import com.aayushatharva.brotli4j.decoder.BrotliInputStream
 import com.aayushatharva.brotli4j.encoder.BrotliOutputStream
 import com.aayushatharva.brotli4j.encoder.Encoder
+import io.mosip.pixelpass.common.readBounded
 import io.mosip.pixelpass.compressor.Compressor
+import io.mosip.pixelpass.shared.DECOMPRESSION_CHUNK_SIZE
 import java.io.ByteArrayOutputStream
 
 internal class JvmBrotliCompressor : Compressor {
@@ -31,9 +32,7 @@ internal class JvmBrotliCompressor : Compressor {
     }
 
     override fun decode(input: ByteArray): ByteArray =
-        BrotliInputStream(input.inputStream()).use {
-            it.readBytes()
-        }
+        BrotliInputStream(input.inputStream(), DECOMPRESSION_CHUNK_SIZE).use { it.readBounded() }
 }
 
 internal actual fun createBrotliCompressor(): Compressor =

@@ -1,6 +1,30 @@
 group = "io.inji"
 version = "1.0.0-rc.2-SNAPSHOT"
 
+// Brotli is declared on the platform source sets, so each POM must list its own
+// platform's dependencies or consumers hit missing-class errors when using Brotli.
+def appendDependencies(pomNode, configurationNames) {
+    def dependenciesNode = pomNode.appendNode('dependencies')
+    configurationNames.each { configurationName ->
+        configurations[configurationName].dependencies.each { dep ->
+            if (dep instanceof org.gradle.api.artifacts.ExternalDependency) {
+                def dependencyNode = dependenciesNode.appendNode("dependency")
+                dependencyNode.appendNode("groupId", dep.group)
+                dependencyNode.appendNode("artifactId", dep.name)
+                dependencyNode.appendNode("version", dep.version)
+                if (!dep.excludeRules.isEmpty()) {
+                    def exclusionsNode = dependencyNode.appendNode("exclusions")
+                    dep.excludeRules.each { rule ->
+                        def exclusionNode = exclusionsNode.appendNode("exclusion")
+                        exclusionNode.appendNode("groupId", rule.group ?: "*")
+                        exclusionNode.appendNode("artifactId", rule.module ?: "*")
+                    }
+                }
+            }
+        }
+    }
+}
+
 publishing {
     repositories {
         if (System.getenv("RELEASE_TYPE") == "release") {
@@ -52,16 +76,7 @@ publishing {
                         appendNode("organizationUrl", "https://inji.io")
                     }
 
-                    def dependenciesNode = asNode().appendNode('dependencies')
-                    def commonMainDependencies = configurations["commonMainImplementation"].dependencies
-                    commonMainDependencies.forEach { dep ->
-                        if (dep instanceof org.gradle.api.artifacts.ExternalDependency) {
-                            def dependencyNode = dependenciesNode.appendNode("dependency")
-                            dependencyNode.appendNode("groupId", dep.group)
-                            dependencyNode.appendNode("artifactId", dep.name)
-                            dependencyNode.appendNode("version", dep.version)
-                        }
-                    }
+                    appendDependencies(asNode(), ["commonMainImplementation", "androidMainImplementation"])
 
                     def pluginsNode = asNode().appendNode('build').appendNode('plugins')
 
@@ -139,16 +154,7 @@ publishing {
                         appendNode('organizationUrl', 'https://inji.io')
                     }
 
-                    def dependenciesNode = asNode().appendNode('dependencies')
-                    def commonMainDependencies = configurations["commonMainImplementation"].dependencies
-                    commonMainDependencies.forEach { dep ->
-                        if (dep instanceof org.gradle.api.artifacts.ExternalDependency) {
-                            def dependencyNode = dependenciesNode.appendNode("dependency")
-                            dependencyNode.appendNode("groupId", dep.group)
-                            dependencyNode.appendNode("artifactId", dep.name)
-                            dependencyNode.appendNode("version", dep.version)
-                        }
-                    }
+                    appendDependencies(asNode(), ["commonMainImplementation", "jvmMainImplementation"])
 
                     def pluginsNode = asNode().appendNode('build').appendNode('plugins')
 

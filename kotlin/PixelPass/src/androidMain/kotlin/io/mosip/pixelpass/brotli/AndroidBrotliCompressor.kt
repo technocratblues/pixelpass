@@ -4,7 +4,9 @@ import com.txtnet.brotli4droid.Brotli4jLoader
 import com.txtnet.brotli4droid.decoder.BrotliInputStream
 import com.txtnet.brotli4droid.encoder.BrotliOutputStream
 import com.txtnet.brotli4droid.encoder.Encoder
+import io.mosip.pixelpass.common.readBounded
 import io.mosip.pixelpass.compressor.Compressor
+import io.mosip.pixelpass.shared.DECOMPRESSION_CHUNK_SIZE
 import java.io.ByteArrayOutputStream
 
 internal class AndroidBrotliCompressor : Compressor {
@@ -25,7 +27,7 @@ internal class AndroidBrotliCompressor : Compressor {
     }
 
     override fun decode(input: ByteArray): ByteArray =
-        BrotliInputStream(input.inputStream()).use { it.readBytes() }
+        BrotliInputStream(input.inputStream(), DECOMPRESSION_CHUNK_SIZE).use { it.readBounded() }
 }
 
 internal actual fun createBrotliCompressor(): Compressor = AndroidBrotliCompressor()

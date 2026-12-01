@@ -6,6 +6,8 @@ const val QR_QUALITY = 100
 
 const val DEFAULT_COMPRESSION_LEVEL = 9
 const val ZIP_HEADER = "PK"
+const val MAX_DECOMPRESSED_SIZE = 1024 * 1024
+const val DECOMPRESSION_CHUNK_SIZE = 8 * 1024
 const val DEFAULT_ZIP_FILE_NAME = "certificate.json"
 
 val CLAIM_169_KEY_MAPPER =
