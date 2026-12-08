@@ -2,6 +2,7 @@ group = "io.inji"
 version = "1.0.0-rc.2-SNAPSHOT"
 
 def appendPomDependencies(dependenciesNode, configurationNames) {
+    def aarOnlyDependencies = ["io.github.lukeaschenbrenner:Brotli4Droid"] as Set
     configurationNames.each { configurationName ->
         configurations[configurationName].dependencies.each { dep ->
             if (dep instanceof org.gradle.api.artifacts.ExternalDependency) {
@@ -9,6 +10,9 @@ def appendPomDependencies(dependenciesNode, configurationNames) {
                 dependencyNode.appendNode("groupId", dep.group)
                 dependencyNode.appendNode("artifactId", dep.name)
                 dependencyNode.appendNode("version", dep.version)
+                if ("${dep.group}:${dep.name}".toString() in aarOnlyDependencies) {
+                    dependencyNode.appendNode("type", "aar")
+                }
                 if (!dep.excludeRules.isEmpty()) {
                     def exclusionsNode = dependencyNode.appendNode("exclusions")
                     dep.excludeRules.each { rule ->
