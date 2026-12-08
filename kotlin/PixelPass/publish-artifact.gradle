@@ -1,5 +1,5 @@
 group = "io.inji"
-version = "1.0.0-rc.2-SNAPSHOT"
+version = "dev_feat_claim169-SNAPSHOT"
 
 def appendPomDependencies(dependenciesNode, configurationNames) {
     def aarOnlyDependencies = ["io.github.lukeaschenbrenner:Brotli4Droid"] as Set
