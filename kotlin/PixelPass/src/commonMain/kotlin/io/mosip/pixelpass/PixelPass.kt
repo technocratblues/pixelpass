@@ -45,13 +45,11 @@ class PixelPass {
     return qrcodeImage
   }
 
-  fun isDataZlibEncoded(data: ByteArray): Boolean
-  {
-    if(data.size < 2)return false
+  internal fun isDataZlibEncoded(data: ByteArray): Boolean {
+    if (data.size < 2) return false
     val cmf = data[0].toInt() and 0xFF
     val flg = data[1].toInt() and 0xFF
-    val isZlib = (cmf and 0x0F) == 8 && (cmf shr 4) <= 7 && (((cmf shl 8) or flg) % 31 == 0)
-    return isZlib
+    return (cmf and 0x0F) == 8 && (cmf shr 4) <= 7 && ((cmf shl 8) or flg) % 31 == 0
   }
 
   fun decode(data: String): String {
