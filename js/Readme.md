@@ -82,7 +82,7 @@ git clone https://github.com/inji/pixelpass.git && cd pixelpass && git checkout 
 
 - `header` - Data header need to be prepend to identify the encoded data. defaults to `""`.
 
-- `compressionType` - Compression algorithm to use, `"zlib"` or `"brotli"`. defaults to `"zlib"`. Brotli compression works only in Node.js; in browser builds it throws, so use `"zlib"` there. Decoding either format works everywhere.
+- `compressionType` - Compression algorithm to use, `"zlib"` or `"brotli"` in any case, or the exported `COMPRESSION_TYPE.ZLIB` / `COMPRESSION_TYPE.BROTLI`. defaults to `"zlib"` (`DEFAULT_COMPRESSION_TYPE`). Any other value throws a `TypeError`. Brotli compression works only in Node.js; in browser builds it throws, so use `"zlib"` there. Decoding either format works everywhere.
 
 ```javascript
 import { generateQRCode } from "@injistack/pixelpass";
@@ -104,7 +104,7 @@ Returns a base64 encoded PNG image.
 
 - `header` - Data header need to be prepend to identify the encoded data. defaults to `""`.
 
-- `compressionType` - Compression algorithm to use, `"zlib"` or `"brotli"`. defaults to `"zlib"`. Brotli compression works only in Node.js; in browser builds it throws, so use `"zlib"` there. Decoding either format works everywhere.
+- `compressionType` - Compression algorithm to use, `"zlib"` or `"brotli"` in any case, or the exported `COMPRESSION_TYPE.ZLIB` / `COMPRESSION_TYPE.BROTLI`. defaults to `"zlib"` (`DEFAULT_COMPRESSION_TYPE`). Any other value throws a `TypeError`. Brotli compression works only in Node.js; in browser builds it throws, so use `"zlib"` there. Decoding either format works everywhere.
 
 ```javascript
 import { generateQRData } from "@injistack/pixelpass";

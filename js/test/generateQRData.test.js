@@ -55,3 +55,19 @@ test("generateQRData surfaces the real Brotli error in browser builds", () => {
   jest.dontMock("zlib");
   jest.resetModules();
 });
+test("generateQRData reads the compression type in any case", () => {
+  const data = '{"hello":"world"}';
+
+  const result = generateQRData(data, "", "BROTLI");
+
+  expect(result).toBe(generateQRData(data, "", "brotli"));
+});
+
+test("generateQRData accepts the exported compression type constants", () => {
+  const { COMPRESSION_TYPE, DEFAULT_COMPRESSION_TYPE } = require("../src");
+
+  const result = generateQRData('{"hello":"world"}', "", COMPRESSION_TYPE.BROTLI);
+
+  expect(decode(result)).toBe('{"hello":"world"}');
+  expect(DEFAULT_COMPRESSION_TYPE).toBe(COMPRESSION_TYPE.ZLIB);
+});

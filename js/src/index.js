@@ -60,7 +60,8 @@ function generateQRData(
     header = "",
     compressionType = DEFAULT_COMPRESSION_TYPE
 ) {
-  assertSupportedCompressionType(compressionType);
+  const normalizedCompressionType = typeof compressionType === "string" ? compressionType.toLowerCase() : compressionType;
+  assertSupportedCompressionType(normalizedCompressionType);
 
   // Only JSON parsing sits in the try, so compression failures surface as-is
   // instead of being retried on the fallback path or hidden by a later error.
@@ -71,7 +72,7 @@ function generateQRData(
     payload = new TextEncoder().encode(data);
   }
 
-  const compressedData = compress(payload, compressionType);
+  const compressedData = compress(payload, normalizedCompressionType);
   return header + b45.encode(compressedData).toString();
 }
 
@@ -216,4 +217,6 @@ module.exports = {
   decodeBinary,
   getMappedData,
   decodeMappedData,
+  COMPRESSION_TYPE,
+  DEFAULT_COMPRESSION_TYPE,
 };
