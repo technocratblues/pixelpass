@@ -348,6 +348,11 @@ test("isZlibHeader returns true for valid zlib compressed data", () => {
 test("isZlibHeader returns false for non-zlib bytes", () => {
   expect(isZlibHeader(new Uint8Array([0xff, 0x00]))).toBe(false);
 });
+test("isZlibHeader returns false for a header that asks for a preset dictionary", () => {
+  // 0x78 0xBB passes the checksum but sets FDICT, which QR data never uses
+  expect(isZlibHeader(new Uint8Array([0x78, 0xbb]))).toBe(false);
+});
+
 test("isZlibHeader returns false for an invalid window size", () => {
   expect(isZlibHeader(new Uint8Array([0x88, 0x1c]))).toBe(false);
 });

@@ -49,7 +49,8 @@ class PixelPass {
     if (data.size < 2) return false
     val cmf = data[0].toInt() and 0xFF
     val flg = data[1].toInt() and 0xFF
-    return (cmf and 0x0F) == 8 && (cmf shr 4) <= 7 && ((cmf shl 8) or flg) % 31 == 0
+    val usesPresetDictionary = flg and 0x20 != 0
+    return (cmf and 0x0F) == 8 && (cmf shr 4) <= 7 && !usesPresetDictionary && ((cmf shl 8) or flg) % 31 == 0
   }
 
   fun decode(data: String): String {

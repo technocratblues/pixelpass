@@ -20,6 +20,7 @@ function isZlibHeader(bytes) {
   const flg = bytes[1];
   if ((cmf & 0x0f) !== 8) return false;
   if (cmf >> 4 > 7) return false;
+  if (flg & 0x20) return false;
   return ((cmf << 8) + flg) % 31 === 0;
 }
 

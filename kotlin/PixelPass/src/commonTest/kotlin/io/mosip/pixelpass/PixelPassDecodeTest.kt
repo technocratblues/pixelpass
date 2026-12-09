@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import io.mosip.pixelpass.exception.DecompressedSizeExceededException
 import io.mosip.pixelpass.shared.MAX_DECOMPRESSED_SIZE
 import io.mosip.pixelpass.utils.toMapWithKeyAndValueMapper
@@ -102,4 +103,11 @@ class PixelPassDecodeTest {
         assertEquals(atCap, decoded)
     }
 
+    @Test
+    fun `a zlib header that asks for a preset dictionary is not treated as zlib`() {
+        // 0x78 0xBB passes the checksum but sets FDICT, which QR data never uses
+        val header = byteArrayOf(0x78, 0xBB.toByte())
+
+        assertFalse(PixelPass().isDataZlibEncoded(header))
+    }
 }
