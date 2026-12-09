@@ -41,7 +41,9 @@ function enumCode(value, codes, path) {
   const knownCode = typeof value === "string"
     ? Object.entries(codes).find(([label]) => label.toLowerCase() === value.toLowerCase())?.[1]
     : undefined;
-  return knownCode ?? requireInteger(value, path);
+  if (knownCode !== undefined) return knownCode;
+  if (typeof value === "string" && !/^[+-]?\d+$/.test(value)) throw new TypeError(`${path} has an unsupported value: ${value}`);
+  return requireInteger(value, path);
 }
 
 function requireEnum(value, name, path) {
@@ -67,6 +69,8 @@ function requireText(value, path) {
 function base64Bytes(value, path) {
   if (value instanceof Uint8Array) return Buffer.from(value);
   if (typeof value === "string") {
+    // Hex digits are valid Base64 too, so hex input would silently decode to different bytes
+    if (/^[0-9a-fA-F]+$/.test(value)) throw new TypeError(`${path} looks like hex; send it as Base64`);
     const bytes = Buffer.from(value, "base64");
     const canonical = bytes.toString("base64");
     if (value === canonical || value === canonical.replace(/=+$/, "")) return bytes;
@@ -126,10 +130,27 @@ function mapBiometric(entry, path) {
   return biometric;
 }
 
+const DATA_URL_IMAGE_SUBFORMATS = {
+  "image/png": "PNG",
+  "image/jpeg": "JPEG",
+  "image/jp2": "JPEG2000",
+  "image/avif": "AVIF",
+  "image/webp": "WEBP",
+  "image/tiff": "TIFF",
+};
+
+function dataUrlBiometric(value, path) {
+  const [, mimeType, base64] = /^data:([^;,]+);base64,(.*)$/s.exec(value) ?? [];
+  if (mimeType === undefined) throw new TypeError(`${path} must be a Base64 data URL`);
+  const subformat = DATA_URL_IMAGE_SUBFORMATS[mimeType.toLowerCase()];
+  if (subformat === undefined) throw new TypeError(`${path} has an unsupported image type: ${mimeType}`);
+  return {[DATA]: base64, [FORMAT]: "Image", [SUBFORMAT]: subformat};
+}
+
 function mapBiometrics(value, name) {
   if (name === FACE && typeof value === "string") {
-    // Existing Certify templates can already supply a complete image URL.
-    if (value.startsWith("data:image/")) return value;
+    // Certify templates supply faces as data URLs
+    if (value.startsWith("data:image/")) return [mapBiometric(dataUrlBiometric(value, `${name}[0].${DATA}`), `${name}[0]`)];
     return [new Map([[dataKey, base64Bytes(value, `${name}[0].${DATA}`)]])];
   }
   const entries = isObject(value) ? [value] : value;

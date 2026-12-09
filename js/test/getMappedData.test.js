@@ -57,8 +57,8 @@ describe("getMappedData", () => {
       Gender: "Male",
       hello: "world",
       "Phone Number": "+919876543210",
-      Face: { "Data format": "Image", "Data sub format": "PNG", Data: "5249" },
-      Voice: { "Data format": "Sound", "Data sub format": "WAV", Data: "5249" },
+      Face: { "Data format": "Image", "Data sub format": "PNG", Data: "UklG" },
+      Voice: { "Data format": "Sound", "Data sub format": "WAV", Data: "UklG" },
       Nationality: "IN",
     };
     const result = getMappedData(
@@ -80,8 +80,8 @@ describe("getMappedData", () => {
       "Email ID": "janardhan@example.com",
       "Phone Number": "+919876543210",
       Nationality: "IN",
-      Face: [{ Data: "5249", "Data format": "Image", "Data sub format": "PNG" }],
-      Voice: [{ Data: "5249", "Data format": "Sound", "Data sub format": "WAV" }],
+      Face: [{ Data: "UklG", "Data format": "Image", "Data sub format": "PNG" }],
+      Voice: [{ Data: "UklG", "Data format": "Sound", "Data sub format": "WAV" }],
       hello: "world",
     });
   });
@@ -96,7 +96,7 @@ describe("getMappedData", () => {
       "Location Code": "IN-DL-110001",
       "Legal Status": "Refugee",
       "Country of Issuance": "IND",
-      Face: { Data: "abcd1234", "Data format": "Image", "Data sub format": "JPEG" },
+      Face: { Data: "UklGRtwB", "Data format": "Image", "Data sub format": "JPEG" },
     };
 
     const result = getMappedData(

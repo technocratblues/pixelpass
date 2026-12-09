@@ -185,7 +185,7 @@ When `cborEnable` is `false`, the function returns the mapped JSON object direct
 
 **⚠️ DEPRECATION NOTICE**: The previous 3-argument signature `getMappedData(jsonData, mapper, cborEnable)` is deprecated. Please use the new 4-argument signature with separate `keyMapper` and `valueMapper` parameters.
 
-With the default Claim 169 mappers and CBOR enabled, standard claim values are validated and known keys are written as integers. Structured biometrics are written as arrays with byte strings for `Data`. Supply a `Uint8Array` or standard Base64 text. Legacy `Face` image URLs and the `Binary Image` and `Binary Image Format` fields are retained.
+With the default Claim 169 mappers and CBOR enabled, standard claim values are validated and known keys are written as integers. Structured biometrics are written as arrays with byte strings for `Data`. Supply a `Uint8Array` or standard Base64 text; text made only of hex digits is rejected, because it would otherwise decode as Base64 into different bytes. A `data:image/…;base64,…` URL supplied as `Face` becomes a one-element image entry, with the sub format taken from the image type (PNG, JPEG, JPEG 2000, AVIF, WEBP or TIFF); other image types are rejected. The `Binary Image` and `Binary Image Format` fields are retained.
 
 ### decodeMappedData( data, keyMapper, valueMapper )
 

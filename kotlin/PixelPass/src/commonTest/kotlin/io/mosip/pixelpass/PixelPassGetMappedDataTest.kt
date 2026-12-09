@@ -80,8 +80,8 @@ class PixelPassGetMappedDataTest {
 
     @Test
     fun `Claim 169 CBOR accepts both legacy Base64 Face and explicit JVM bytes`() {
-        val original = byteArrayOf(0, 1, 2)
-        val input = JSONObject("""{"62":"AAEC"}""")
+        val original = byteArrayOf(0, 1, 2, 3)
+        val input = JSONObject("""{"62":"AAECAw=="}""")
             .put("Right Iris", JSONObject().put("Data", original))
         val identity = decodeClaim169(input)
 
@@ -112,6 +112,73 @@ class PixelPassGetMappedDataTest {
             val error = assertFailsWith<IllegalArgumentException> { decodeClaim169(JSONObject(json)) }
             assertContains(error.message.orEmpty(), expectedField)
         }
+    }
+
+    @Test
+    fun `Claim 169 CBOR rejects biometric data written in hex instead of Base64`() {
+        val json = JSONObject("""{"Face":{"Data":"52494646dc010000","Data format":"Image","Data sub format":"WEBP"}}""")
+
+        val error = assertFailsWith<IllegalArgumentException> { decodeClaim169(json) }
+
+        assertEquals("Face[0].Data looks like hex; send it as Base64", error.message)
+    }
+
+    @Test
+    fun `Claim 169 CBOR rejects a legacy Face string written in hex instead of Base64`() {
+        val json = JSONObject("""{"Face":"52494646dc010000"}""")
+
+        val error = assertFailsWith<IllegalArgumentException> { decodeClaim169(json) }
+
+        assertEquals("Face[0].Data looks like hex; send it as Base64", error.message)
+    }
+
+    @Test
+    fun `Claim 169 CBOR converts a data URL Face into a Claim 169 image entry`() {
+        val json = JSONObject("""{"Face":"data:image/jpeg;base64,/9j/4AAQ"}""")
+
+        val face = assertIs<CborArray>(decodeClaim169(json).get(UnsignedInteger(62)))
+
+        val entry = assertIs<CborMap>(face.dataItems.single())
+        assertContentEquals("ffd8ffe00010".decodeHex(), assertIs<ByteString>(entry.get(UnsignedInteger(0))).bytes)
+        assertEquals(UnsignedInteger(0), entry.get(UnsignedInteger(1)))
+        assertEquals(UnsignedInteger(1), entry.get(UnsignedInteger(2)))
+    }
+
+    @Test
+    fun `Claim 169 CBOR takes the data URL Face sub format from its image type`() {
+        val json = JSONObject("""{"Face":"data:image/png;base64,iVBORw0K"}""")
+
+        val face = assertIs<CborArray>(decodeClaim169(json).get(UnsignedInteger(62)))
+
+        assertEquals(UnsignedInteger(0), assertIs<CborMap>(face.dataItems.single()).get(UnsignedInteger(2)))
+    }
+
+    @Test
+    fun `Claim 169 CBOR rejects a data URL Face with an image type Claim 169 does not define`() {
+        val json = JSONObject("""{"Face":"data:image/gif;base64,R0lGODlh"}""")
+
+        val error = assertFailsWith<IllegalArgumentException> { decodeClaim169(json) }
+
+        assertEquals("Face[0].Data has an unsupported image type: image/gif", error.message)
+    }
+
+    @Test
+    fun `Claim 169 CBOR names an unknown sub format label instead of asking for an integer`() {
+        // WAV is a Sound sub format, not an Image one
+        val json = JSONObject("""{"Face":{"Data":"UklG","Data format":"Image","Data sub format":"WAV"}}""")
+
+        val error = assertFailsWith<IllegalArgumentException> { decodeClaim169(json) }
+
+        assertEquals("Face[0].Data sub format has an unsupported value: WAV", error.message)
+    }
+
+    @Test
+    fun `Claim 169 CBOR names an unknown enum label instead of asking for an integer`() {
+        val json = JSONObject("""{"Gender":"Robot"}""")
+
+        val error = assertFailsWith<IllegalArgumentException> { decodeClaim169(json) }
+
+        assertEquals("Gender has an unsupported value: Robot", error.message)
     }
 
     private fun decodeClaim169(json: JSONObject): CborMap {

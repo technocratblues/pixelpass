@@ -100,16 +100,19 @@ class PixelPassDecodeMappedDataTest {
     }
 
     @Test
-    fun `Claim 169 keeps legacy portrait URL and binary image claims through issuance`() {
-        val portraitUrl = "data:image/jpeg;base64,/9j/2Q=="
+    fun `Claim 169 keeps legacy binary image claims and decodes a data URL face as an image entry`() {
         val input = JSONObject()
-            .put("Face", portraitUrl)
+            .put("Face", "data:image/jpeg;base64,/9j/2Q==")
             .put("Binary Image", "/9j/2Q==")
             .put("Binary Image Format", "JPEG")
         val encoded = pixelPass.getMappedData(input, cborEnable = true) as String
+
         val decoded = JSONObject(pixelPass.decodeMappedData(encoded))
 
-        assertEquals(portraitUrl, decoded.getString("Face"))
+        val face = decoded.getJSONArray("Face").getJSONObject(0)
+        assertEquals("/9j/2Q==", face.getString("Data"))
+        assertEquals("Image", face.getString("Data format"))
+        assertEquals("JPEG", face.getString("Data sub format"))
         assertEquals("/9j/2Q==", decoded.getString("Binary Image"))
         assertEquals("JPEG", decoded.getString("Binary Image Format"))
     }

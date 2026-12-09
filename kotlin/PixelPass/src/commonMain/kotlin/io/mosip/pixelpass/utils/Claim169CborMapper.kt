@@ -77,9 +77,11 @@ internal object Claim169CborMapper {
     private fun mapBiometrics(inputValue: Any, field: Claim169IdentityField): Any {
         val fieldName = field.displayName
         if (field == Claim169IdentityField.FACE && inputValue is String) {
-            // Deployed Certify templates can supply a complete portrait URL.
-            if (inputValue.startsWith("data:image/")) return inputValue
             val dataField = Claim169BiometricField.DATA
+            // Certify templates supply faces as data URLs
+            if (inputValue.startsWith("data:image/")) {
+                return listOf(mapBiometric(dataUrlBiometric(inputValue, "$fieldName[0].${dataField.displayName}"), "$fieldName[0]"))
+            }
             val biometricBytes = requireBiometricBytes(inputValue, "$fieldName[0].${dataField.displayName}")
             return listOf(mapOf(dataField.cborKey to biometricBytes))
         }
@@ -161,13 +163,28 @@ internal object Claim169CborMapper {
     private fun readEnumCode(inputValue: Any, codesByLabel: Map<String, Int>, fieldPath: String): Int {
         if (inputValue is String) {
             codesByLabel[normalizeLabel(inputValue)]?.let { return it }
+            require(inputValue.toLongOrNull() != null) { "$fieldPath has an unsupported value: $inputValue" }
         }
         return requireInteger(inputValue, fieldPath)
+    }
+
+    private fun dataUrlBiometric(dataUrl: String, fieldPath: String): JSONObject {
+        val match = requireNotNull(DATA_URL.matchEntire(dataUrl)) { "$fieldPath must be a Base64 data URL" }
+        val (mimeType, base64) = match.destructured
+        val subformat = requireNotNull(DATA_URL_IMAGE_SUBFORMATS[normalizeLabel(mimeType)]) {
+            "$fieldPath has an unsupported image type: $mimeType"
+        }
+        return JSONObject()
+            .put(Claim169BiometricField.DATA.displayName, base64)
+            .put(Claim169BiometricField.FORMAT.displayName, "Image")
+            .put(Claim169BiometricField.SUBFORMAT.displayName, subformat)
     }
 
     private fun requireBiometricBytes(inputValue: Any, fieldPath: String): ByteArray {
         if (inputValue is ByteArray) return inputValue
         require(inputValue is String) { "$fieldPath must be bytes or a Base64 string" }
+        // Hex digits are valid Base64 too, so hex input would silently decode to different bytes
+        require(!HEX_ONLY.matches(inputValue)) { "$fieldPath looks like hex; send it as Base64" }
         val bytes = Base64.decodeBase64(inputValue)
         // Commons Codec decodes leniently. Compare with the canonical encoding, with or without padding.
         val canonicalBase64 = Base64.encodeBase64String(bytes)
@@ -178,4 +195,17 @@ internal object Claim169CborMapper {
     }
 
     private fun normalizeLabel(label: String): String = label.lowercase(Locale.ROOT)
+
+    private val HEX_ONLY = Regex("[0-9a-fA-F]+")
+
+    private val DATA_URL = Regex("data:([^;,]+);base64,(.*)", RegexOption.DOT_MATCHES_ALL)
+
+    private val DATA_URL_IMAGE_SUBFORMATS = mapOf(
+        "image/png" to "PNG",
+        "image/jpeg" to "JPEG",
+        "image/jp2" to "JPEG2000",
+        "image/avif" to "AVIF",
+        "image/webp" to "WEBP",
+        "image/tiff" to "TIFF",
+    )
 }
