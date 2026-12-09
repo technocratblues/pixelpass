@@ -59,3 +59,14 @@ test("decode handles Brotli compressed input", () => {
   expect(decode(base45Encoded)).toBe(payload);
 });
 });
+
+test("reports corrupted Brotli data as invalid QR data and keeps the decoder error as the cause", () => {
+  // Not a zlib header, so it is read as Brotli, and the stream ends early
+  const qrText = base45.encode(Uint8Array.of(0x1b, 0x05));
+
+  let error;
+  try { decode(qrText); } catch (e) { error = e; }
+
+  expect(error.message).toBe("Invalid or corrupted QR data");
+  expect(error.cause.message).toMatch(/^Unexpected end of input/);
+});

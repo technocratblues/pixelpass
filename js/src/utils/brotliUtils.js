@@ -31,7 +31,12 @@ class CappedOutput {
 // Decoding uses a pure-JS Brotli so browser bundles never need Node's zlib.
 function brotliDecompress(bytes, maxSize = MAX_DECOMPRESSED_SIZE) {
   const output = new CappedOutput(maxSize);
-  BrotliDecompress(new BrotliInput(bytes), output);
+  try {
+    BrotliDecompress(new BrotliInput(bytes), output);
+  } catch (error) {
+    if (error.message === DECOMPRESSED_SIZE_EXCEEDED_MESSAGE) throw error;
+    throw new Error("Invalid or corrupted QR data", { cause: error });
+  }
   return output.buffer.slice(0, output.pos);
 }
 

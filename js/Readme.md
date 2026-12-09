@@ -133,7 +133,7 @@ const b45EncodedData =
 const jsonString = decode(b45EncodedData);
 ```
 
-The `decode` will take a `string` as parameter and gives us decoded JSON string which is Base45 `Decoded > Decompressed > CBOR Decoded`. Compression type (zlib or Brotli) is auto-detected — no need to pass it in.
+The `decode` will take a `string` as parameter and gives us decoded JSON string which is Base45 `Decoded > Decompressed > CBOR Decoded`. Compression type (zlib or Brotli) is auto-detected — no need to pass it in. Corrupted or cut-off Brotli data throws an `Error` with the message `Invalid or corrupted QR data`, keeping the decoder's own error as its `cause`.
 
 ### decodeBinary( data )
 
