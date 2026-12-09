@@ -12,9 +12,6 @@ jacoco {
     reportsDirectory = layout.buildDirectory.dir("reports/jacoco")
 }
 
-val brotli4jVersion = "1.24.0"
-val brotli4droidVersion = "1.2.1"
-
 // Brotli4j publishes one native artifact per OS/arch, so tests load the one matching the build host.
 // Unsupported hosts get null and Brotli tests fail with the loader's explicit error.
 val hostBrotliNative: String? = run {
@@ -28,7 +25,7 @@ val hostBrotliNative: String? = run {
         os.contains("linux") -> if (isArm) "linux-aarch64" else if (isX64) "linux-x86_64" else null
         else -> null
     }
-    classifier?.let { "com.aayushatharva.brotli4j:native-$it:$brotli4jVersion" }
+    classifier?.let { "com.aayushatharva.brotli4j:native-$it:${libs.versions.brotli4j.get()}" }
 }
 
 kotlin {
@@ -66,12 +63,12 @@ kotlin {
             }
         }
         val jvmMain by getting {
-            dependencies { implementation("com.aayushatharva.brotli4j:brotli4j:$brotli4jVersion") }
+            dependencies { implementation(libs.brotli4j) }
         }
         val androidMain by getting {
             dependencies {
                 // Netty is only used by the library's one-shot helpers, not the stream API PixelPass calls.
-                implementation("io.github.lukeaschenbrenner:Brotli4Droid:$brotli4droidVersion") {
+                implementation("${libs.brotli4droid.get().module}:${libs.versions.brotli4droid.get()}") {
                     exclude(group = "io.netty")
                 }
             }
