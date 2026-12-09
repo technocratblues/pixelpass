@@ -1,5 +1,7 @@
 package io.mosip.pixelpass
 
+import io.mosip.pixelpass.shared.CompressionType
+
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,32 +19,26 @@ class PixelPassBrotliAndroidInstrumentedTest {
 
     @Test
     fun brotliGenerateQRDataThenDecode() {
-        val qrData = pixelPass.generateQRData(json, compressorType = "brotli")
+        val qrData = pixelPass.generateQRData(json, compressionType = CompressionType.BROTLI)
         assertEquals("world", JSONObject(pixelPass.decode(qrData)).getString("hello"))
     }
 
     @Test
     fun brotliOutputIsNotMistakenForZlib() {
-        val bytes = Base45.getDecoder().decode(pixelPass.generateQRData(json, compressorType = "brotli"))
+        val bytes = Base45.getDecoder().decode(pixelPass.generateQRData(json, compressionType = CompressionType.BROTLI))
         assertFalse(pixelPass.isDataZlibEncoded(bytes))
-    }
-
-    @Test
-    fun compressorTypeIsCaseInsensitive() {
-        val qrData = pixelPass.generateQRData(json, compressorType = "BROTLI")
-        assertEquals("world", JSONObject(pixelPass.decode(qrData)).getString("hello"))
     }
 
     @Test
     fun plainTextRoundTripsThroughBrotli() {
         val text = "plain text message"
-        assertEquals(text, pixelPass.decode(pixelPass.generateQRData(text, compressorType = "brotli")))
+        assertEquals(text, pixelPass.decode(pixelPass.generateQRData(text, compressionType = CompressionType.BROTLI)))
     }
 
     @Test
     fun largeJsonRoundTripsThroughBrotli() {
         val big = JSONObject().put("payload", "PixelPass ".repeat(5_000)).toString()
-        val decoded = pixelPass.decode(pixelPass.generateQRData(big, compressorType = "brotli"))
+        val decoded = pixelPass.decode(pixelPass.generateQRData(big, compressionType = CompressionType.BROTLI))
         assertEquals(50_000, JSONObject(decoded).getString("payload").length)
     }
 
@@ -61,11 +57,6 @@ class PixelPassBrotliAndroidInstrumentedTest {
 
     @Test
     fun generateQRCodeWithBrotliReturnsImage() {
-        assertTrue(pixelPass.generateQRCode(json, compressorType = "brotli").isNotEmpty())
-    }
-
-    @Test
-    fun unsupportedCompressorTypeFails() {
-        assertFailsWith<IllegalArgumentException> { pixelPass.generateQRData(json, compressorType = "lz4") }
+        assertTrue(pixelPass.generateQRCode(json, compressionType = CompressionType.BROTLI).isNotEmpty())
     }
 }

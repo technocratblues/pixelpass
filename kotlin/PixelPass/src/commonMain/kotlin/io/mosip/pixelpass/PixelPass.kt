@@ -39,8 +39,13 @@ class PixelPass {
   }
 
   @JvmOverloads
-  fun generateQRCode(data: String, ecc: ECC = ECC.L, header: String = "", compressorType: String = "zlib"): String {
-    val dataWithHeader = generateQRData(data, header, compressorType)
+  fun generateQRCode(
+    data: String,
+    ecc: ECC = ECC.L,
+    header: String = "",
+    compressionType: CompressionType = CompressionType.ZLIB,
+  ): String {
+    val dataWithHeader = generateQRData(data, header, compressionType)
     val qrcodeImage = convertQRDataIntoBase64(dataWithHeader, ecc)
     return qrcodeImage
   }
@@ -96,11 +101,11 @@ class PixelPass {
     throw UnknownBinaryFileTypeException()
   }
   @JvmOverloads
-  fun generateQRData(data: String, header: String = "", compressorType: String = "zlib"): String {
+  fun generateQRData(data: String, header: String = "", compressionType: CompressionType = CompressionType.ZLIB): String {
     val parsedData: Any?
     var compressedData = byteArrayOf()
     val b45EncodedData: String
-    val compressor = CompressorFactory.getCompressor(CompressionType.fromString(compressorType))
+    val compressor = CompressorFactory.getCompressor(compressionType)
     try {
       parsedData =
         if (data.startsWith('[') && data.endsWith(']')) {

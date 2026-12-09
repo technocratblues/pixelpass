@@ -1,11 +1,13 @@
 package io.mosip.pixelpass
 
+import io.mosip.pixelpass.shared.CompressionType
+
 import org.json.JSONObject
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import io.mosip.pixelpass.exception.DecompressedSizeExceededException
 import io.mosip.pixelpass.shared.MAX_DECOMPRESSED_SIZE
 import io.mosip.pixelpass.utils.toMapWithKeyAndValueMapper
@@ -86,7 +88,7 @@ class PixelPassDecodeTest {
     @Test
     @IgnoreOnAndroid
     fun `decode should reject Brotli data that expands past the 1 MB cap`() {
-        val encoded = pixelPass.generateQRData("a".repeat(MAX_DECOMPRESSED_SIZE + 1), compressorType = "brotli")
+        val encoded = pixelPass.generateQRData("a".repeat(MAX_DECOMPRESSED_SIZE + 1), compressionType = CompressionType.BROTLI)
 
         assertFailsWith<DecompressedSizeExceededException> {
             pixelPass.decode(encoded)

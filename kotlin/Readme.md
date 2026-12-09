@@ -55,9 +55,13 @@ implementation("io.inji:pixelpass-jar:1.0.0-rc.2")
 
 ## Compression
 
-`generateQRCode` and `generateQRData` accept an optional `compressorType`: `"zlib"` (default) or `"brotli"`, case-insensitive. Any other value throws `IllegalArgumentException`.
+`generateQRCode` and `generateQRData` accept an optional `compressionType`: `CompressionType.ZLIB` (default) or `CompressionType.BROTLI`. To read the type from configuration, use `CompressionType.fromString("brotli")`, which ignores case and throws `IllegalArgumentException` for any other value.
 
-`decode` detects the format by itself: data with a zlib header is inflated as zlib, anything else is decoded as Brotli. QR data from earlier versions, and calls that omit `compressorType`, behave exactly as before.
+```kotlin
+val qrData = PixelPass().generateQRData(data, compressionType = CompressionType.BROTLI)
+```
+
+`decode` detects the format by itself: data with a zlib header is inflated as zlib, anything else is decoded as Brotli. QR data from earlier versions, and calls that omit `compressionType`, behave exactly as before.
 
 ### Requirements
 
@@ -131,7 +135,7 @@ CI runs on GitHub-hosted runners through `.github/workflows/kotlin-platform-test
 
 ## APIs
 
-`generateQRCode( data, ecc, header, compressorType )`
+`generateQRCode( data, ecc, header, compressionType )`
 
 `data` - Data needs to be compressed and encoded
 
@@ -139,18 +143,18 @@ CI runs on GitHub-hosted runners through `.github/workflows/kotlin-platform-test
 
 `header` - Data header need to be prepend to identify the encoded data. defaults to `""`
 
-`compressorType` - `"zlib"` or `"brotli"`. defaults to `"zlib"`
+`compressionType` - `CompressionType.ZLIB` or `CompressionType.BROTLI`. defaults to `CompressionType.ZLIB`
 
 returns a Base64-encoded PNG string of the QR code image. If a header is provided, it's included in the data that gets encoded into the QR.
 
 
-`generateQRData( data, header, compressorType )`
+`generateQRData( data, header, compressionType )`
 
 `data` - Data needs to be compressed and encoded
 
 `header` - Data header need to be prepend to identify the encoded data. defaults to `""`
 
-`compressorType` - `"zlib"` or `"brotli"`. defaults to `"zlib"`
+`compressionType` - `CompressionType.ZLIB` or `CompressionType.BROTLI`. defaults to `CompressionType.ZLIB`
 
 returns compressed and encoded data for qrcode with header prepended if provided.
 
