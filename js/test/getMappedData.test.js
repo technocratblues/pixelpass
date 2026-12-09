@@ -109,4 +109,21 @@ describe("getMappedData", () => {
 
     expect(decoded).toMatchObject({ ...jsonData, Face: [jsonData.Face] });
   });
+
+  test("treats copies of the default mappers as the default mappers", () => {
+    const keyMapper = { ...CLAIM_169_KEY_MAPPER };
+    const valueMapper = JSON.parse(JSON.stringify(CLAIM_169_VALUE_MAPPER));
+
+    expect(() => getMappedData({ Gender: 99 }, keyMapper, valueMapper, true)).toThrow("Gender has an unsupported code: 99");
+  });
+
+  test("encodes the same CBOR for copies of the default mappers as for the originals", () => {
+    const jsonData = { ID: "3918592438", Gender: "Male", Face: { Data: "UklG", "Data format": "Image", "Data sub format": "PNG" } };
+    const keyMapper = { ...CLAIM_169_KEY_MAPPER };
+    const valueMapper = JSON.parse(JSON.stringify(CLAIM_169_VALUE_MAPPER));
+
+    const result = getMappedData(jsonData, keyMapper, valueMapper, true);
+
+    expect(result).toBe(getMappedData(jsonData, undefined, undefined, true));
+  });
 });

@@ -227,4 +227,14 @@ class PixelPassGetMappedDataTest {
         assertTrue(result[2].contains("\"3\""))
     }
 
+    @Test
+    fun `getMappedData treats copies of the default mappers as the default mappers`() {
+        val json = JSONObject("""{"Gender":99}""")
+
+        val error = assertFailsWith<IllegalArgumentException> {
+            pixelPass.getMappedData(json, HashMap(CLAIM_169_KEY_MAPPER), HashMap(CLAIM_169_VALUE_MAPPER), cborEnable = true)
+        }
+
+        assertEquals("Gender has an unsupported code: 99", error.message)
+    }
 }

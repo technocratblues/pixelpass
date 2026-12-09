@@ -31,7 +31,7 @@ const {
   assertSupportedCompressionType,
 } = require("./utils/cborUtils.js");
 const { decodeClaim169Fields, encodeClaim169Fields } = require("./utils/claim169Cbor.js");
-const { toMapWithKeyAndValueMapper } = require("./utils/mapperUtils.js");
+const { toMapWithKeyAndValueMapper, isDeepEqual } = require("./utils/mapperUtils.js");
 
 function toJson(base64UrlEncodedCborEncodedString) {
   if (typeof base64UrlEncodedCborEncodedString !== "string") {
@@ -142,7 +142,7 @@ function getMappedData(
     );
   }
 
-  const usesClaim169 = keyMapper === CLAIM_169_KEY_MAPPER && valueMapper === CLAIM_169_VALUE_MAPPER;
+  const usesClaim169 = isDeepEqual(keyMapper, CLAIM_169_KEY_MAPPER) && isDeepEqual(valueMapper, CLAIM_169_VALUE_MAPPER);
   const payload = cborEnable && usesClaim169 && typeof jsonData === "object"
     ? encodeClaim169Fields(jsonData)
     : toMapWithKeyAndValueMapper(jsonData, keyMapper, valueMapper);
